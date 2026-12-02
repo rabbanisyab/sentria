@@ -1,198 +1,227 @@
 <x-app-layout>
+    <div class="mx-auto max-w-2xl">
 
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold text-gray-800">Add Transfer</h2>
-    </x-slot>
+        {{-- Back --}}
+        <a href="{{ route('transactions.index') }}"
+           class="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#8791AD] transition hover:text-[#526FE5]">
 
-    <div class="py-5 sm:py-8">
-        <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M15 19l-7-7 7-7"/>
+            </svg>
 
-            {{-- Back --}}
-            <a href="{{ route('transactions.index') }}"
-               class="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-[#6C63FF] transition mb-5">
+            Back to Transactions
+        </a>
 
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                     stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
+        {{-- Heading --}}
+        <section class="mb-7">
+            <div class="flex items-center gap-4">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center
+                    rounded-2xl bg-[#DCEBFF] text-[#526FE5]
+                    shadow-[4px_4px_10px_rgba(82,111,229,0.08)]">
 
-                Back to Transactions
-            </a>
+                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M7 7h11l-3-3m3 3l-3 3"/>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M17 17H6l3 3m-3-3l3-3"/>
+                    </svg>
+                </div>
 
-            {{-- Header --}}
-            <div class="mb-6 sm:mb-8">
-                <div class="flex items-center gap-4">
+                <div>
+                    <p class="text-sm font-semibold text-[#526FE5]">Transaction</p>
 
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl
-                                bg-[#F0EFFF] text-[#6C63FF] flex items-center justify-center">
+                    <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight text-[#26345C] sm:text-3xl">
+                        Add Transfer
+                    </h1>
 
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                             stroke-width="1.8" stroke="currentColor" class="w-6 h-6 sm:w-7 sm:h-7">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M7 7h11l-3-3m3 3l-3 3" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M17 17H6l3 3m-3-3l3-3" />
-                        </svg>
-
-                    </div>
-
-                    <div>
-                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Add Transfer</h1>
-                        <p class="text-sm text-gray-500 mt-1">Move money between your accounts.</p>
-                    </div>
-
+                    <p class="mt-1 text-sm text-[#8791AD]">
+                        Move money between your accounts.
+                    </p>
                 </div>
             </div>
+        </section>
 
-            {{-- Form Card --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-[#DCD9FF] overflow-hidden">
+        {{-- Form Card --}}
+        <div class="overflow-hidden rounded-[26px] border border-white bg-white
+            shadow-[6px_6px_20px_rgba(82,111,229,0.07),-4px_-4px_14px_rgba(255,255,255,0.9)]">
 
-                <div class="h-1.5 w-full bg-[#6C63FF]"></div>
+            <div class="h-1.5 bg-gradient-to-r from-[#526FE5] to-[#9B8BEE]"></div>
 
-                <div class="p-5 sm:p-7">
+            <div class="p-5 sm:p-7">
+                <form method="POST"
+                      action="{{ route('transactions.store.transfer') }}"
+                      class="space-y-5">
 
-                    <form method="POST"
-                          action="{{ route('transactions.store.transfer') }}"
-                          class="space-y-5">
+                    @csrf
 
-                        @csrf
+                    {{-- From Account --}}
+                    <div>
+                        <label for="from_account_id"
+                               class="mb-2 block text-sm font-bold text-[#35416B]">
+                            From Account
+                        </label>
 
-                        {{-- From Account --}}
-                        <div>
-                            <label for="from_account_id"
-                                   class="block text-sm font-semibold text-gray-700 mb-2">
-                                From Account
-                            </label>
+                        <x-custom-select
+                                id="from_account_id"
+                                name="from_account_id"
+                                :selected="old('from_account_id')"
+                                placeholder="Select account"
+                                :options="$accounts->map(fn ($account) => [
+                                    'value' => $account->id,
+                                    'label' => $account->name . ' — Rp ' . number_format($account->balance, 0, ',', '.'),
+                                ])->values()->all()"
+                                required
+                            />
 
-                            <select id="from_account_id" name="from_account_id" required
-                                    class="w-full rounded-xl border-gray-200 bg-gray-50
-                                           focus:border-[#6C63FF] focus:ring-[#6C63FF]
-                                           text-gray-700 py-3">
+                        @error('from_account_id')
+                            <p class="mt-2 text-xs font-medium text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                                <option value="">Select account</option>
+                    {{-- Transfer Indicator --}}
+                    <div class="flex items-center gap-3 px-1">
+                        <div class="h-px flex-1 bg-[#EEF0F8]"></div>
 
-                                @foreach($accounts as $account)
-                                    <option value="{{ $account->id }}"
-                                        {{ old('from_account_id') == $account->id ? 'selected' : '' }}>
-                                        {{ $account->name }} — Rp {{ number_format($account->balance, 0, ',', '.') }}
-                                    </option>
-                                @endforeach
-
-                            </select>
-
-                            @error('from_account_id')
-                                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                            @enderror
+                        <div class="flex h-9 w-9 items-center justify-center rounded-xl
+                            bg-[#EEF0FF] text-[#526FE5]">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                 stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M12 5v14m-7-7l7 7 7-7"/>
+                            </svg>
                         </div>
 
-                        {{-- To Account --}}
-                        <div>
-                            <label for="to_account_id"
-                                   class="block text-sm font-semibold text-gray-700 mb-2">
-                                To Account
-                            </label>
+                        <div class="h-px flex-1 bg-[#EEF0F8]"></div>
+                    </div>
 
-                            <select id="to_account_id" name="to_account_id" required
-                                    class="w-full rounded-xl border-gray-200 bg-gray-50
-                                           focus:border-[#6C63FF] focus:ring-[#6C63FF]
-                                           text-gray-700 py-3">
+                    {{-- To Account --}}
+                    <div>
+                        <label for="to_account_id"
+                               class="mb-2 block text-sm font-bold text-[#35416B]">
+                            To Account
+                        </label>
 
-                                <option value="">Select account</option>
+                        <x-custom-select
+                                id="to_account_id"
+                                name="to_account_id"
+                                :selected="old('to_account_id')"
+                                placeholder="Select account"
+                                :options="$accounts->map(fn ($account) => [
+                                    'value' => $account->id,
+                                    'label' => $account->name . ' — Rp ' . number_format($account->balance, 0, ',', '.'),
+                                ])->values()->all()"
+                                required
+                            />
 
-                                @foreach($accounts as $account)
-                                    <option value="{{ $account->id }}"
-                                        {{ old('to_account_id') == $account->id ? 'selected' : '' }}>
-                                        {{ $account->name }} — Rp {{ number_format($account->balance, 0, ',', '.') }}
-                                    </option>
-                                @endforeach
+                        @error('to_account_id')
+                            <p class="mt-2 text-xs font-medium text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                            </select>
+                    {{-- Amount --}}
+                    <div>
+                        <label for="amount"
+                               class="mb-2 block text-sm font-bold text-[#35416B]">
+                            Amount
+                        </label>
 
-                            @error('to_account_id')
-                                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                            @enderror
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2
+                                text-sm font-bold text-[#8791AD]">
+                                Rp
+                            </span>
+
+                            <input id="amount" type="number" name="amount"
+                                   value="{{ old('amount') }}" min="1"
+                                   required placeholder="0"
+                                   class="w-full rounded-xl border border-[#E4E8F5]
+                                   bg-[#F8F9FF] py-3 pl-12 pr-4 text-sm
+                                   font-semibold text-[#35416B] shadow-sm transition
+                                   placeholder:text-[#B5BDD2] focus:border-[#526FE5]
+                                   focus:bg-white focus:ring-2 focus:ring-[#526FE5]/10">
                         </div>
 
-                        {{-- Amount --}}
-                        <div>
-                            <label for="amount"
-                                   class="block text-sm font-semibold text-gray-700 mb-2">
-                                Amount
-                            </label>
+                        @error('amount')
+                            <p class="mt-2 text-xs font-medium text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                            <div class="relative">
-                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
-                                    Rp
-                                </span>
+                    {{-- Admin Fee --}}
+                    <div>
+                        <label for="admin_fee"
+                               class="mb-2 block text-sm font-bold text-[#35416B]">
+                            Admin Fee
+                            <span class="font-normal text-[#A3ABC2]">(Optional)</span>
+                        </label>
 
-                                <input id="amount" type="number" name="amount"
-                                       value="{{ old('amount') }}" min="1" required placeholder="0"
-                                       class="w-full rounded-xl border-gray-200 bg-gray-50
-                                              focus:border-[#6C63FF] focus:ring-[#6C63FF]
-                                              text-gray-700 py-3 pl-12">
-                            </div>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2
+                                text-sm font-bold text-[#8791AD]">
+                                Rp
+                            </span>
 
-                            @error('amount')
-                                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                            @enderror
+                            <input id="admin_fee" type="number" name="admin_fee"
+                                   value="{{ old('admin_fee', 0) }}" min="0"
+                                   placeholder="0"
+                                   class="w-full rounded-xl border border-[#E4E8F5]
+                                   bg-[#F8F9FF] py-3 pl-12 pr-4 text-sm
+                                   font-semibold text-[#35416B] shadow-sm transition
+                                   placeholder:text-[#B5BDD2] focus:border-[#526FE5]
+                                   focus:bg-white focus:ring-2 focus:ring-[#526FE5]/10">
                         </div>
 
-                        {{-- Admin Fee --}}
-                        <div>
-                            <label for="admin_fee"
-                                   class="block text-sm font-semibold text-gray-700 mb-2">
-                                Admin Fee
-                            </label>
+                        @error('admin_fee')
+                            <p class="mt-2 text-xs font-medium text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                            <div class="relative">
-                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
-                                    Rp
-                                </span>
+                    {{-- Date --}}
+                    <div>
+                        <label for="transaction_date"
+                               class="mb-2 block text-sm font-bold text-[#35416B]">
+                            Date
+                        </label>
 
-                                <input id="admin_fee" type="number" name="admin_fee"
-                                       value="{{ old('admin_fee', 0) }}" min="0" placeholder="0"
-                                       class="w-full rounded-xl border-gray-200 bg-gray-50
-                                              focus:border-[#6C63FF] focus:ring-[#6C63FF]
-                                              text-gray-700 py-3 pl-12">
-                            </div>
+                        <input id="transaction_date" type="date"
+                               name="transaction_date"
+                               value="{{ old('transaction_date', now()->format('Y-m-d')) }}"
+                               required
+                               class="w-full rounded-xl border border-[#E4E8F5]
+                               bg-[#F8F9FF] px-4 py-3 text-sm text-[#35416B]
+                               shadow-sm transition focus:border-[#526FE5]
+                               focus:bg-white focus:ring-2 focus:ring-[#526FE5]/10">
 
-                            @error('admin_fee')
-                                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                            @enderror
-                        </div>
+                        @error('transaction_date')
+                            <p class="mt-2 text-xs font-medium text-red-500">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                        {{-- Date --}}
-                        <div>
-                            <label for="transaction_date"
-                                   class="block text-sm font-semibold text-gray-700 mb-2">
-                                Date
-                            </label>
-
-                            <input id="transaction_date" type="date" name="transaction_date"
-                                   value="{{ old('transaction_date', now()->format('Y-m-d')) }}" required
-                                   class="w-full rounded-xl border-gray-200 bg-gray-50
-                                          focus:border-[#6C63FF] focus:ring-[#6C63FF]
-                                          text-gray-700 py-3">
-
-                            @error('transaction_date')
-                                <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        {{-- Submit --}}
+                    {{-- Submit --}}
+                    <div class="border-t border-[#EEF0F8] pt-5">
                         <button type="submit"
-                                class="w-full mt-2 py-3.5 rounded-xl bg-[#6C63FF] hover:bg-[#5A52E0]
-                                       text-white font-semibold shadow-sm hover:shadow-md transition">
+                                class="flex w-full items-center justify-center gap-2
+                                rounded-xl bg-gradient-to-r from-[#526FE5] to-[#8565DB]
+                                px-5 py-3.5 text-sm font-bold text-white
+                                shadow-lg shadow-[#526FE5]/15 transition
+                                hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0">
+
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                                 stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M7 7h11l-3-3m3 3l-3 3"/>
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M17 17H6l3 3m-3-3l3-3"/>
+                            </svg>
+
                             Add Transfer
                         </button>
+                    </div>
 
-                    </form>
-
-                </div>
+                </form>
             </div>
-
         </div>
     </div>
-
 </x-app-layout>

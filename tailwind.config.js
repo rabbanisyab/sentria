@@ -12,33 +12,33 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', ...defaultTheme.fontFamily.sans],
-                display: ['"Space Grotesk"', ...defaultTheme.fontFamily.sans],
+                sans: ['Plus Jakarta Sans', ...defaultTheme.fontFamily.sans],
             },
+
             colors: {
-                canvas: '#F4F2FB',
-                ink: {
-                    DEFAULT: '#1C1533',
-                    muted: '#6B6480',
-                    soft: '#9A93AE',
-                },
-                brand: {
-                    50: '#F1EEFB',
-                    100: '#E4DEF7',
-                    200: '#C9BEF0',
-                    300: '#A793E6',
-                    400: '#8B72DE',
-                    500: '#6C56E5',
-                    600: '#5B42DB',
-                    700: '#4630B5',
-                    800: '#352481',
-                    900: '#1E1547',
-                    950: '#130D33',
+                sentria: {
+                    blue: '#526FE5',
+                    purple: '#8565DB',
+                    background: '#EEF2FF',
+                    surface: '#FFFFFF',
+                    text: '#26345C',
+                    muted: '#8791AD',
+
+                    income: '#21966B',
+                    'income-soft': '#DFF5ED',
+
+                    expense: '#D65B7A',
+                    'expense-soft': '#FCE5EC',
+
+                    transfer: '#526FE5',
+                    'transfer-soft': '#DCEBFF',
                 },
             },
+
             boxShadow: {
-                card: '0 1px 2px rgba(28, 21, 51, 0.04), 0 8px 24px -12px rgba(28, 21, 51, 0.12)',
-                glow: '0 0 0 1px rgba(255,255,255,0.06), 0 12px 32px -8px rgba(91, 66, 219, 0.55)',
+                clay: '8px 8px 18px rgba(112, 125, 180, 0.12), -8px -8px 18px rgba(255, 255, 255, 0.9)',
+                'clay-hover': '10px 10px 22px rgba(112, 125, 180, 0.16), -8px -8px 20px rgba(255, 255, 255, 0.95)',
+                'clay-inset': 'inset 4px 4px 9px rgba(112, 125, 180, 0.08), inset -4px -4px 9px rgba(255, 255, 255, 0.85)',
             },
         },
     },

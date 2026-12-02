@@ -2,60 +2,126 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    /* Primary Colors */
+    --sentria-blue: #526FE5;
+    --sentria-purple: #8565DB;
+
+    /* Background & Surface */
+    --sentria-background: #EEF2FF;
+    --sentria-surface: #FFFFFF;
+    --sentria-surface-soft: #F6F7FF;
+
+    /* Text */
+    --sentria-text: #26345C;
+    --sentria-muted: #8791AD;
+
+    /* Transaction Colors */
+    --sentria-income: #21966B;
+    --sentria-income-soft: #DFF5ED;
+
+    --sentria-expense: #D65B7A;
+    --sentria-expense-soft: #FCE5EC;
+
+    --sentria-transfer: #526FE5;
+    --sentria-transfer-soft: #DCEBFF;
+
+    /* Claymorphism Shadows */
+    --clay-shadow:
+        8px 8px 18px rgba(112, 125, 180, 0.12),
+        -8px -8px 18px rgba(255, 255, 255, 0.9);
+
+    --clay-shadow-hover:
+        10px 10px 22px rgba(112, 125, 180, 0.16),
+        -8px -8px 20px rgba(255, 255, 255, 0.95);
+
+    --clay-shadow-inset:
+        inset 4px 4px 9px rgba(112, 125, 180, 0.08),
+        inset -4px -4px 9px rgba(255, 255, 255, 0.85);
+}
+
+/* Base Styling */
 @layer base {
-    [x-cloak] {
-        display: none !important;
+    html {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        scroll-behavior: smooth;
     }
 
     body {
-        @apply bg-canvas text-ink;
+        background-color: var(--sentria-background);
+        color: var(--sentria-text);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+        font: inherit;
     }
 
     ::selection {
-        @apply bg-brand-200 text-brand-900;
-    }
-
-    /* Thin, quiet scrollbar for the sidebar */
-    .scroll-thin::-webkit-scrollbar {
-        width: 6px;
-    }
-    .scroll-thin::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.15);
-        border-radius: 999px;
+        background-color: #DCD5FF;
+        color: #35458B;
     }
 }
 
+/* Reusable Clay Components */
 @layer components {
-    .card {
-        @apply bg-white rounded-2xl border border-black/5 shadow-card;
+    .clay-card {
+        background: var(--sentria-surface);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 24px;
+        box-shadow: var(--clay-shadow);
+        transition: box-shadow 0.25s ease, transform 0.25s ease;
     }
 
-    .field-label {
-        @apply block text-sm font-medium text-ink mb-1.5;
+    .clay-card-hover:hover {
+        box-shadow: var(--clay-shadow-hover);
+        transform: translateY(-2px);
     }
 
-    .field-input {
-        @apply w-full rounded-xl border-black/10 bg-white text-ink placeholder:text-ink-soft
-               focus:border-brand-500 focus:ring-brand-500/40 focus:ring-2 transition;
+    .clay-button {
+        border-radius: 16px;
+        box-shadow:
+            5px 5px 12px rgba(82, 111, 229, 0.18),
+            -4px -4px 10px rgba(255, 255, 255, 0.45);
+        transition: all 0.2s ease;
     }
 
-    .btn-primary {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5
-               text-sm font-semibold text-white shadow-sm transition
-               hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:ring-offset-2;
+    .clay-button:active {
+        transform: translateY(1px);
+        box-shadow:
+            inset 3px 3px 7px rgba(30, 50, 120, 0.15),
+            inset -3px -3px 7px rgba(255, 255, 255, 0.2);
     }
 
-    .btn-secondary {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-black/10 bg-white px-5 py-2.5
-               text-sm font-semibold text-ink-muted transition hover:bg-canvas hover:text-ink;
+    .clay-input {
+        background: var(--sentria-surface-soft);
+        border: 1px solid #E7EAF8;
+        border-radius: 14px;
+        box-shadow: var(--clay-shadow-inset);
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-danger-ghost {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 px-5 py-2.5
-               text-sm font-semibold text-rose-600 transition hover:bg-rose-50;
+    .clay-input:focus {
+        border-color: var(--sentria-blue);
+        box-shadow:
+            0 0 0 3px rgba(82, 111, 229, 0.12),
+            var(--clay-shadow-inset);
     }
+}
 
-    .pill {
-        @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold;
+/* Accessibility & Motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
     }
 }

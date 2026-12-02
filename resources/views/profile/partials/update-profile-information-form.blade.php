@@ -1,132 +1,101 @@
 <section>
-
-    {{-- Header --}}
-    <div class="mb-5">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 shrink-0 rounded-xl bg-[#F0EFFF] text-[#6C63FF] flex items-center justify-center">
-                <svg xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke-width="1.8"
-                    stroke="currentColor"
-                    class="w-5 h-5">
-
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M4.5 20.25a8.25 8.25 0 0115 0" />
-                </svg>
-            </div>
-
-            <div>
-                <h2 class="text-xl font-bold text-gray-800">
-                    {{ __('Profile Information') }}
-                </h2>
-
-                <p class="text-sm text-gray-500 mt-0.5">
-                    {{ __("Update your account's profile information and email address.") }}
-                </p>
-            </div>
+    <div class="mb-5 flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#E8EDFF] text-[#526FE5]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.25a8.25 8.25 0 0115 0"/>
+            </svg>
+        </div>
+        <div>
+            <h2 class="text-lg font-bold text-[#26345C]">
+                {{ __('Profile Information') }}
+            </h2>
+            <p class="mt-0.5 text-sm text-[#8791AD]">
+                {{ __("Update your account's profile information and email address.") }}
+            </p>
         </div>
     </div>
 
-    {{-- Card --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-[#DCD9FF] overflow-hidden">
-        <div class="h-1 w-full bg-[#6C63FF]"></div>
+    <form method="post" action="{{ route('profile.update') }}" class="space-y-5">
+        @csrf
+        @method('patch')
 
-        <div class="p-5 sm:p-6">
-            <form method="post" action="{{ route('profile.update') }}" class="space-y-5">
-                @csrf
-                @method('patch')
+        <div>
+            <label for="name" class="mb-2 block text-sm font-semibold text-[#26345C]">
+                {{ __('Name') }}
+            </label>
+            <input
+                id="name"
+                name="name"
+                type="text"
+                value="{{ old('name', $user->name) }}"
+                required
+                autofocus
+                autocomplete="name"
+                class="clay-input w-full"
+                placeholder="Enter your name">
 
-                {{-- Name --}}
-                <div>
-                    <label for="name"
-                        class="block text-sm font-semibold text-gray-700 mb-2">
-                        {{ __('Name') }}
-                    </label>
+            @error('name')
+                <p class="mt-2 text-sm text-[#D65B7A]">{{ $message }}</p>
+            @enderror
+        </div>
 
-                    <input
-                        id="name"
-                        name="name"
-                        type="text"
-                        value="{{ old('name', $user->name) }}"
-                        required
-                        autofocus
-                        autocomplete="name"
-                        class="w-full rounded-xl border-gray-200 bg-gray-50 focus:border-[#6C63FF] focus:ring-[#6C63FF] text-gray-700 py-2.5">
+        <div>
+            <label for="email" class="mb-2 block text-sm font-semibold text-[#26345C]">
+                {{ __('Email Address') }}
+            </label>
+            <input
+                id="email"
+                name="email"
+                type="email"
+                value="{{ old('email', $user->email) }}"
+                required
+                autocomplete="username"
+                class="clay-input w-full"
+                placeholder="Enter your email">
 
-                    @error('name')
-                        <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                    @enderror
-                </div>
+            @error('email')
+                <p class="mt-2 text-sm text-[#D65B7A]">{{ $message }}</p>
+            @enderror
 
-                {{-- Email --}}
-                <div>
-                    <label for="email"
-                        class="block text-sm font-semibold text-gray-700 mb-2">
-                        {{ __('Email') }}
-                    </label>
+            @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
+                <div class="mt-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
+                    <p class="text-sm text-amber-700">
+                        {{ __('Your email address is unverified.') }}
+                    </p>
 
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value="{{ old('email', $user->email) }}"
-                        required
-                        autocomplete="username"
-                        class="w-full rounded-xl border-gray-200 bg-gray-50 focus:border-[#6C63FF] focus:ring-[#6C63FF] text-gray-700 py-2.5">
-
-                    @error('email')
-                        <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
-                    @enderror
-
-                    @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-
-                        <div class="mt-3 rounded-xl bg-yellow-50 border border-yellow-100 px-4 py-3">
-                            <p class="text-sm text-yellow-700">
-                                {{ __('Your email address is unverified.') }}
-                            </p>
-
-                            <button
-                                form="send-verification"
-                                class="mt-1 text-sm font-medium text-[#6C63FF] hover:text-[#5A52E0] underline transition">
-                                {{ __('Click here to re-send the verification email.') }}
-                            </button>
-
-                            @if (session('status') === 'verification-link-sent')
-                                <p class="mt-2 text-sm font-medium text-green-600">
-                                    {{ __('A new verification link has been sent to your email address.') }}
-                                </p>
-                            @endif
-                        </div>
-
-                    @endif
-                </div>
-
-                {{-- Submit --}}
-                <div class="pt-1">
                     <button
-                        type="submit"
-                        class="w-full py-3 rounded-xl bg-[#6C63FF] hover:bg-[#5A52E0] text-white text-sm font-semibold shadow-sm hover:shadow-md transition">
-                        {{ __('Save Changes') }}
+                        form="send-verification"
+                        class="mt-2 text-sm font-semibold text-[#526FE5] underline hover:text-[#8565DB]">
+                        {{ __('Click here to re-send the verification email.') }}
                     </button>
 
-                    @if (session('status') === 'profile-updated')
-                        <p
-                            x-data="{ show: true }"
-                            x-show="show"
-                            x-transition
-                            x-init="setTimeout(() => show = false, 2000)"
-                            class="mt-3 text-sm text-center text-green-600 font-medium">
-                            {{ __('Saved.') }}
+                    @if (session('status') === 'verification-link-sent')
+                        <p class="mt-2 text-sm font-medium text-green-600">
+                            {{ __('A new verification link has been sent to your email address.') }}
                         </p>
                     @endif
                 </div>
-
-            </form>
+            @endif
         </div>
-    </div>
 
+        <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
+            <button
+                type="submit"
+                class="clay-button w-full rounded-xl bg-gradient-to-r from-[#526FE5] to-[#8565DB] px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 sm:w-auto">
+                {{ __('Save Changes') }}
+            </button>
+
+            @if (session('status') === 'profile-updated')
+                <p
+                    x-data="{ show: true }"
+                    x-show="show"
+                    x-transition
+                    x-init="setTimeout(() => show = false, 2500)"
+                    class="text-sm font-medium text-[#21966B]">
+                    {{ __('Profile updated successfully.') }}
+                </p>
+            @endif
+        </div>
+    </form>
 </section>
