@@ -1,274 +1,207 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
+<html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <title>{{ config('app.name', 'Sentria') }}</title>
-
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sentria</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { margin: 0; }
+        .clay-panel {
+            box-shadow: 10px 10px 25px #d4daeb, -10px -10px 25px #ffffff;
+        }
+        .clay-input {
+            background: #f1f3fc;
+            border: 1px solid #e6e9f5;
+            box-shadow: inset 3px 3px 7px #dfe3f0, inset -3px -3px 7px #ffffff;
+            outline: none;
+        }
+        .clay-input:focus {
+            border-color: #8294ed;
+            box-shadow: inset 2px 2px 5px #dfe3f0, 0 0 0 3px #526fe522;
+        }
+        .clay-button {
+            background: linear-gradient(135deg, #637ff0, #8064d9);
+            box-shadow: 5px 5px 12px #c9cfee, -3px -3px 9px #ffffff;
+        }
+        .clay-button:hover { transform: translateY(-1px); }
+    </style>
 </head>
 
-<body class="min-h-screen bg-gradient-to-br from-[#EEF4FF] via-[#F5F3FF] to-[#E8F0FF] font-sans antialiased">
+<body class="min-h-screen bg-[#EEF2FF] text-[#26345C] antialiased lg:overflow-hidden">
 
-    <main class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+<main class="flex min-h-screen items-center justify-center px-3 py-4 sm:px-6 lg:h-dvh lg:min-h-0 lg:p-4">
 
-        <div class="w-full max-w-6xl">
+    <div class="clay-panel w-full max-w-5xl rounded-[28px] bg-[#EEF2FF] p-2 sm:p-3 lg:h-[min(680px,calc(100dvh-32px))]">
 
-            <div class="overflow-hidden rounded-3xl bg-white shadow-xl shadow-[#526FE5]/10">
+        <div class="grid overflow-hidden rounded-[22px] bg-white lg:h-full lg:grid-cols-[0.9fr_1.1fr]">
 
-                <div class="grid lg:grid-cols-2">
+            <!-- BRAND PANEL -->
+            <section class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#526FE5] via-[#665FDF] to-[#8565DB] p-8 text-white lg:flex">
 
-                    <!-- LEFT : BRAND -->
-                    <div class="hidden lg:flex relative overflow-hidden bg-gradient-to-br from-[#1D3557] via-[#457B9D] to-[#6D4AFF] p-12 xl:p-16">
+                <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10"></div>
+                <div class="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-white/10"></div>
 
-                        <div class="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-white/10"></div>
-                        <div class="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-purple-400/10"></div>
+                <div class="relative z-10">
+                    <div class="inline-flex items-center rounded-2xl bg-white/15 px-4 py-3 shadow-lg backdrop-blur-sm">
+                        <img src="{{ asset('img/logo_sentria_light.png') }}"
+                             alt="Sentria"
+                             class="h-7 w-auto object-contain">
+                    </div>
+                </div>
 
-                        <div class="relative z-10 flex flex-col justify-between w-full">
+                <div class="relative z-10 max-w-sm">
+                    <div class="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 shadow-lg">
+                        <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                  d="M3 10.5 12 4l9 6.5M5.5 9v10h13V9M9 19v-5h6v5"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-extrabold leading-tight">
+                        Kelola keuangan,<br>lebih tenang.
+                    </h1>
+                    <p class="mt-4 text-sm leading-7 text-white/80">
+                        Catat pemasukan, pengeluaran, dan pantau asetmu dalam satu tempat.
+                    </p>
+                </div>
 
-                            <div>
-                                <div class="flex items-center gap-3">
-                                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white">
-                                        <svg xmlns="http://www.w3.org/2000/svg"
-                                            width="24" height="24" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <rect width="20" height="14" x="2" y="5" rx="2"/>
-                                            <line x1="2" x2="22" y1="10" y2="10"/>
-                                        </svg>
-                                    </div>
+                <p class="relative z-10 text-xs text-white/65">
+                    © {{ date('Y') }} Sentria. Personal Finance Tracker.
+                </p>
+            </section>
 
-                                    <span class="text-2xl font-bold tracking-tight text-white">
-                                        Sentria
-                                    </span>
-                                </div>
+            <!-- LOGIN FORM -->
+            <section class="flex items-center justify-center px-5 py-7 sm:px-10 lg:px-12 lg:py-5">
 
-                                <div class="mt-20 max-w-md">
-                                    <h1 class="text-4xl xl:text-5xl font-bold leading-tight text-white">
-                                        Your money,
-                                        <span class="text-purple-200">
-                                            organized.
-                                        </span>
-                                    </h1>
+                <div class="w-full max-w-sm">
 
-                                    <p class="mt-5 text-base leading-7 text-blue-100">
-                                        Manage your accounts, track your transactions,
-                                        and understand your finances in one place.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <p class="text-sm text-blue-100/70">
-                                Smart Personal Finance Tracker
-                            </p>
-
+                    <!-- MOBILE LOGO -->
+                    <div class="mb-5 flex justify-center lg:hidden">
+                        <div class="rounded-2xl bg-gradient-to-br from-[#526FE5] to-[#8565DB] px-4 py-3 shadow-[5px_5px_12px_#c9cfee,-3px_-3px_9px_#ffffff]">
+                            <img src="{{ asset('img/logo_sentria_light.png') }}"
+                                 alt="Sentria"
+                                 class="h-6 w-auto object-contain">
                         </div>
                     </div>
 
-                    <!-- RIGHT : LOGIN -->
-                    <div class="flex items-center p-6 sm:p-10 lg:p-12 xl:p-16">
+                    <div class="mb-7">
+                        <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#8565DB]">
+                            Welcome Back
+                        </p>
+                        <h2 class="text-2xl font-extrabold text-[#26345C] sm:text-3xl">
+                            Log In to Sentria!
+                        </h2>
+                        <p class="mt-2 text-sm text-[#8791AD]">
+                            Masuk ke akun Sentria untuk melanjutkan.
+                        </p>
+                    </div>
 
-                        <div class="w-full max-w-md mx-auto">
+                    @if (session('status'))
+                        <div class="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
+                            {{ session('status') }}
+                        </div>
+                    @endif
 
-                            <!-- MOBILE LOGO -->
-                            <div class="mb-8 flex items-center gap-3 lg:hidden">
+                    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                        @csrf
 
-                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#526FE5] to-[#8565DB] text-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                        width="21" height="21" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor"
-                                        stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round">
-                                        <rect width="20" height="14" x="2" y="5" rx="2"/>
-                                        <line x1="2" x2="22" y1="10" y2="10"/>
-                                    </svg>
-                                </div>
+                        <div>
+                            <label for="email" class="mb-2 block text-sm font-semibold text-[#26345C]">
+                                Email
+                            </label>
+                            <input id="email"
+                                   type="email"
+                                   name="email"
+                                   value="{{ old('email') }}"
+                                   required
+                                   autofocus
+                                   autocomplete="username"
+                                   placeholder="Masukkan email kamu"
+                                   class="clay-input w-full rounded-xl px-4 py-3 text-sm text-[#26345C] placeholder:text-[#AAB1C7]">
+                            @error('email')
+                                <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                            @enderror
+                        </div>
 
-                                <span class="text-2xl font-bold text-[#1D3557]">
-                                    Sentria
-                                </span>
-
-                            </div>
-
-                            <!-- HEADING -->
-                            <div class="mb-8">
-                                <h2 class="text-3xl font-bold tracking-tight text-[#1D3557] sm:text-4xl">
-                                    Welcome back
-                                </h2>
-
-                                <p class="mt-2 text-sm text-slate-500 sm:text-base">
-                                    Sign in to continue to your account.
-                                </p>
-                            </div>
-
-                            <!-- SESSION STATUS -->
-                            <x-auth-session-status
-                                class="mb-5"
-                                :status="session('status')" />
-
-                            <!-- FORM -->
-                            <form method="POST" action="{{ route('login') }}" class="space-y-5">
-
-                                @csrf
-
-                                <!-- EMAIL -->
-                                <div>
-                                    <label for="email"
-                                        class="mb-2 block text-sm font-semibold text-[#26345C]">
-                                        Email
-                                    </label>
-
-                                    <input
-                                        id="email"
-                                        type="email"
-                                        name="email"
-                                        value="{{ old('email') }}"
-                                        required
-                                        autofocus
-                                        autocomplete="username"
-                                        class="block w-full rounded-xl border border-slate-200 bg-[#F6F7FF] px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#526FE5] focus:bg-white focus:ring-2 focus:ring-[#526FE5]/20"
-                                        placeholder="Enter your email">
-
-                                    @error('email')
-                                        <p class="mt-2 text-sm text-[#E63946]">
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                </div>
-
-                                <!-- PASSWORD WITH SHOW/HIDE -->
-                                <div x-data="{ showPassword: false }">
-
-                                    <div class="mb-2 flex items-center justify-between">
-                                        <label for="password"
-                                            class="block text-sm font-semibold text-[#26345C]">
-                                            Password
-                                        </label>
-
-                                        @if (Route::has('password.request'))
-                                            <a href="{{ route('password.request') }}"
-                                                class="text-sm font-medium text-[#8565DB] hover:text-[#526FE5] transition">
-                                                Forgot password?
-                                            </a>
-                                        @endif
-                                    </div>
-
-                                    <div class="relative">
-
-                                        <input
-                                            id="password"
-                                            :type="showPassword ? 'text' : 'password'"
-                                            name="password"
-                                            required
-                                            autocomplete="current-password"
-                                            class="block w-full rounded-xl border border-slate-200 bg-[#F6F7FF] px-4 py-3 pr-12 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#526FE5] focus:bg-white focus:ring-2 focus:ring-[#526FE5]/20"
-                                            placeholder="Enter your password">
-
-                                        <!-- EYE BUTTON -->
-                                        <button
-                                            type="button"
-                                            @click="showPassword = !showPassword"
-                                            :aria-label="showPassword ? 'Hide password' : 'Show password'"
-                                            class="absolute inset-y-0 right-0 flex items-center px-4 text-slate-400 hover:text-[#526FE5] transition focus:outline-none">
-
-                                            <!-- SHOW PASSWORD -->
-                                            <svg x-show="!showPassword"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="20" height="20"
-                                                viewBox="0 0 24 24"
-                                                fill="none" stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
-                                                <circle cx="12" cy="12" r="3"/>
-                                            </svg>
-
-                                            <!-- HIDE PASSWORD -->
-                                            <svg x-show="showPassword"
-                                                x-cloak
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="20" height="20"
-                                                viewBox="0 0 24 24"
-                                                fill="none" stroke="currentColor"
-                                                stroke-width="1.8"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round">
-                                                <path d="m3 3 18 18"/>
-                                                <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"/>
-                                                <path d="M9.88 5.09A10.75 10.75 0 0 1 12 4.75c6.25 0 9.75 7.25 9.75 7.25a15.7 15.7 0 0 1-3.1 3.9"/>
-                                                <path d="M6.1 6.1C3.6 7.7 2.25 12 2.25 12s3.5 7.25 9.75 7.25c1.2 0 2.3-.2 3.3-.6"/>
-                                            </svg>
-
-                                        </button>
-                                    </div>
-
-                                    @error('password')
-                                        <p class="mt-2 text-sm text-[#E63946]">
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-
-                                </div>
-
-                                <!-- REMEMBER -->
-                                <div class="flex items-center">
-                                    <label class="inline-flex items-center cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            name="remember"
-                                            class="h-4 w-4 rounded border-slate-300 text-[#526FE5] focus:ring-[#526FE5]">
-
-                                        <span class="ml-2 text-sm text-slate-500">
-                                            Remember me
-                                        </span>
-                                    </label>
-                                </div>
-
-                                <!-- LOGIN BUTTON -->
-                                <button
-                                    type="submit"
-                                    class="w-full rounded-xl bg-gradient-to-r from-[#526FE5] to-[#8565DB] px-4 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#526FE5]/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#526FE5]/25 focus:outline-none focus:ring-2 focus:ring-[#526FE5] focus:ring-offset-2">
-
-                                    Login
-
-                                </button>
-
-                            </form>
-
-                            <!-- REGISTER -->
-                            <div class="mt-8 text-center">
-                                <p class="text-sm text-slate-500">
-                                    Don't have an account?
-
-                                    <a href="{{ route('register') }}"
-                                        class="ml-1 font-semibold text-[#526FE5] hover:text-[#8565DB]">
-                                        Create account
+                        <div>
+                            <div class="mb-2 flex items-center justify-between">
+                                <label for="password" class="text-sm font-semibold text-[#26345C]">
+                                    Password
+                                </label>
+                                @if (Route::has('password.request'))
+                                    <a href="{{ route('password.request') }}"
+                                       class="text-xs font-semibold text-[#6C70D9] hover:text-[#526FE5]">
+                                        Lupa password?
                                     </a>
-                                </p>
+                                @endif
                             </div>
 
+                            <div class="relative">
+                                <input id="password"
+                                       type="password"
+                                       name="password"
+                                       required
+                                       autocomplete="current-password"
+                                       placeholder="Masukkan password"
+                                       class="clay-input w-full rounded-xl px-4 py-3 pr-12 text-sm text-[#26345C] placeholder:text-[#AAB1C7]">
+
+                                <button type="button"
+                                        onclick="togglePassword('password', 'eye-login')"
+                                        class="absolute inset-y-0 right-3 flex items-center text-[#8791AD]">
+                                    <svg id="eye-login" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                              d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/>
+                                        <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            @error('password')
+                                <p class="mt-1 text-xs text-rose-500">{{ $message }}</p>
+                            @enderror
                         </div>
-                    </div>
+
+                        <label class="flex cursor-pointer items-center gap-2 pt-1 text-sm text-[#8791AD]">
+                            <input type="checkbox"
+                                   name="remember"
+                                   class="rounded border-[#D5DAEB] text-[#526FE5] focus:ring-[#526FE5]">
+                            Ingat saya
+                        </label>
+
+                        <button type="submit"
+                                class="clay-button mt-2 w-full rounded-xl py-3.5 text-sm font-bold text-white transition duration-200">
+                            Masuk ke Sentria
+                        </button>
+                    </form>
+
+                    <p class="mt-6 text-center text-sm text-[#8791AD]">
+                        Belum punya akun?
+                        <a href="{{ route('register') }}" class="font-bold text-[#6C70D9] hover:text-[#526FE5]">
+                            Daftar sekarang
+                        </a>
+                    </p>
+
+                    <p class="mt-5 text-center text-[11px] text-[#AAB1C7] lg:hidden">
+                        © {{ date('Y') }} Sentria
+                    </p>
 
                 </div>
-            </div>
+            </section>
+
         </div>
+    </div>
+</main>
 
-    </main>
-
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-    </style>
+<script>
+    function togglePassword(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        input.type = input.type === 'password' ? 'text' : 'password';
+        icon.style.opacity = input.type === 'text' ? '0.5' : '1';
+    }
+</script>
 
 </body>
 </html>

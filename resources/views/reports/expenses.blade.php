@@ -254,9 +254,17 @@
                                     <tr class="transition hover:bg-[#FBFBFF]">
                                         <td class="whitespace-nowrap px-6 py-4 text-[#7E8AA8]">{{ \Carbon\Carbon::parse($transaction->transaction_date)->translatedFormat('d M Y') }}</td>
                                         <td class="px-6 py-4 font-semibold text-[#344266]">{{ $transaction->description ?: 'Pengeluaran' }}</td>
-                                        <td class="px-6 py-4">
-                                            <span class="rounded-lg bg-[#F0EFFF] px-3 py-1.5 text-xs font-semibold text-[#8565DB]">{{ $transaction->category->name ?? 'Tanpa Kategori' }}</span>
-                                        </td>
+<td class="px-6 py-4">
+    @if ($transaction->is_admin_fee ?? false)
+        <span class="inline-flex whitespace-nowrap rounded-lg bg-[#F0EFFF] px-3 py-1.5 text-xs font-semibold text-[#8565DB]">
+            Biaya Admin
+        </span>
+    @else
+        <span class="inline-flex whitespace-nowrap rounded-lg bg-[#F0EFFF] px-3 py-1.5 text-xs font-semibold text-[#8565DB]">
+            {{ $transaction->category->name ?? 'Tanpa Kategori' }}
+        </span>
+    @endif
+</td>
                                         <td class="px-6 py-4 text-[#7E8AA8]">{{ $transaction->account->name ?? '-' }}</td>
                                         <td class="whitespace-nowrap px-6 py-4 text-right font-extrabold text-[#D65B7A]">- Rp {{ number_format($transaction->amount, 0, ',', '.') }}</td>
                                     </tr>

@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
 
 class CashFlowReportController extends Controller
@@ -30,6 +31,12 @@ class CashFlowReportController extends Controller
 
         $accountId = $validated['account_id'] ?? null;
 
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Ambil transaksi pemasukan dan pengeluaran
+        |--------------------------------------------------------------------------
+        */
+
         $query = Transaction::with(['category', 'account'])
             ->where('user_id', auth()->id())
             ->whereIn('type', ['income', 'expense'])
@@ -43,10 +50,88 @@ class CashFlowReportController extends Controller
             });
         }
 
-        $allTransactions = (clone $query)
+        $transactions = $query
             ->orderBy('transaction_date')
             ->orderBy('created_at')
             ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Ambil biaya admin dari transaksi transfer
+        |--------------------------------------------------------------------------
+        */
+
+        $transferQuery = Transaction::with([
+            'fromAccount',
+            'toAccount',
+        ])
+            ->where('user_id', auth()->id())
+            ->where('type', 'transfer')
+            ->where('admin_fee', '>', 0)
+            ->whereBetween('transaction_date', [$startDate, $endDate]);
+
+        if ($accountId) {
+            $transferQuery->whereHas('fromAccount', function ($accountQuery) use ($accountId) {
+                $accountQuery
+                    ->where('id', $accountId)
+                    ->where('user_id', auth()->id());
+            });
+        }
+
+        $transfers = $transferQuery
+            ->orderBy('transaction_date')
+            ->orderBy('created_at')
+            ->get();
+
+        $adminFees = $transfers->map(function ($transfer) {
+            $feeTransaction = clone $transfer;
+
+            $fromAccountName = $transfer->fromAccount?->name ?? 'Akun';
+            $toAccountName = $transfer->toAccount?->name ?? 'Akun tujuan';
+
+            $feeTransaction->setAttribute('amount', $transfer->admin_fee);
+
+            $feeTransaction->setAttribute(
+                'description',
+                "Biaya admin transfer ({$fromAccountName} ke {$toAccountName})"
+            );
+
+            $feeTransaction->setAttribute('type', 'expense');
+            $feeTransaction->setAttribute('is_admin_fee', true);
+
+            $feeTransaction->setRelation(
+                'account',
+                $transfer->fromAccount
+            );
+
+            $feeTransaction->setRelation(
+                'category',
+                (object) [
+                    'name' => 'Biaya Admin',
+                ]
+            );
+
+            return $feeTransaction;
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | 3. Gabungkan seluruh transaksi laporan
+        |--------------------------------------------------------------------------
+        */
+
+        $allTransactions = $transactions
+            ->concat($adminFees)
+            ->sortBy(function ($transaction) {
+                return Carbon::parse($transaction->transaction_date)->timestamp;
+            })
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Hitung ringkasan arus kas
+        |--------------------------------------------------------------------------
+        */
 
         $totalIncome = $allTransactions
             ->where('type', 'income')
@@ -60,15 +145,31 @@ class CashFlowReportController extends Controller
 
         $totalTransactions = $allTransactions->count();
 
+        /*
+        |--------------------------------------------------------------------------
+        | 5. Kelompokkan transaksi berdasarkan tanggal
+        |--------------------------------------------------------------------------
+        */
+
         $incomeByDate = $allTransactions
             ->where('type', 'income')
-            ->groupBy(fn ($transaction) => Carbon::parse($transaction->transaction_date)->toDateString())
+            ->groupBy(function ($transaction) {
+                return Carbon::parse($transaction->transaction_date)->toDateString();
+            })
             ->map(fn ($items) => $items->sum('amount'));
 
         $expenseByDate = $allTransactions
             ->where('type', 'expense')
-            ->groupBy(fn ($transaction) => Carbon::parse($transaction->transaction_date)->toDateString())
+            ->groupBy(function ($transaction) {
+                return Carbon::parse($transaction->transaction_date)->toDateString();
+            })
             ->map(fn ($items) => $items->sum('amount'));
+
+        /*
+        |--------------------------------------------------------------------------
+        | 6. Siapkan data grafik
+        |--------------------------------------------------------------------------
+        */
 
         $chartLabels = [];
         $incomeChartData = [];
@@ -83,18 +184,24 @@ class CashFlowReportController extends Controller
                 $dateString = $date->toDateString();
 
                 $chartLabels[] = $date->translatedFormat('d M');
+
                 $incomeChartData[] = (float) ($incomeByDate[$dateString] ?? 0);
+
                 $expenseChartData[] = (float) ($expenseByDate[$dateString] ?? 0);
             }
         } else {
             $monthlyIncome = $allTransactions
                 ->where('type', 'income')
-                ->groupBy(fn ($transaction) => Carbon::parse($transaction->transaction_date)->format('Y-m'))
+                ->groupBy(function ($transaction) {
+                    return Carbon::parse($transaction->transaction_date)->format('Y-m');
+                })
                 ->map(fn ($items) => $items->sum('amount'));
 
             $monthlyExpense = $allTransactions
                 ->where('type', 'expense')
-                ->groupBy(fn ($transaction) => Carbon::parse($transaction->transaction_date)->format('Y-m'))
+                ->groupBy(function ($transaction) {
+                    return Carbon::parse($transaction->transaction_date)->format('Y-m');
+                })
                 ->map(fn ($items) => $items->sum('amount'));
 
             foreach ($start->copy()->startOfMonth()->monthsUntil(
@@ -103,7 +210,9 @@ class CashFlowReportController extends Controller
                 $monthKey = $month->format('Y-m');
 
                 $chartLabels[] = $month->translatedFormat('M Y');
+
                 $incomeChartData[] = (float) ($monthlyIncome[$monthKey] ?? 0);
+
                 $expenseChartData[] = (float) ($monthlyExpense[$monthKey] ?? 0);
             }
         }
@@ -123,28 +232,34 @@ class CashFlowReportController extends Controller
         ];
     }
 
+    /**
+     * Halaman laporan arus kas.
+     */
     public function index(Request $request)
     {
         $report = $this->getReportData($request);
 
-        $transactions = Transaction::with(['category', 'account'])
-            ->where('user_id', auth()->id())
-            ->whereIn('type', ['income', 'expense'])
-            ->whereBetween('transaction_date', [
-                $report['startDate'],
-                $report['endDate'],
-            ])
-            ->when($report['accountId'], function ($query, $accountId) {
-                $query->whereHas('account', function ($accountQuery) use ($accountId) {
-                    $accountQuery
-                        ->where('id', $accountId)
-                        ->where('user_id', auth()->id());
-                });
+        $perPage = 10;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        $currentItems = $report['allTransactions']
+            ->sortByDesc(function ($transaction) {
+                return Carbon::parse($transaction->transaction_date)->timestamp;
             })
-            ->orderByDesc('transaction_date')
-            ->orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+            ->values()
+            ->forPage($currentPage, $perPage)
+            ->values();
+
+        $transactions = new LengthAwarePaginator(
+            $currentItems,
+            $report['allTransactions']->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
 
         $accounts = Account::where('user_id', auth()->id())
             ->where('is_active', true)
@@ -157,6 +272,9 @@ class CashFlowReportController extends Controller
         ]));
     }
 
+    /**
+     * Download laporan arus kas dalam format Excel.
+     */
     public function exportExcel(Request $request)
     {
         $report = $this->getReportData($request);
@@ -171,6 +289,9 @@ class CashFlowReportController extends Controller
         );
     }
 
+    /**
+     * Download laporan arus kas dalam format PDF.
+     */
     public function exportPdf(Request $request)
     {
         $report = $this->getReportData($request);

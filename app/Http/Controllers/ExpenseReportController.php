@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ExpenseReportController extends Controller
@@ -36,28 +37,122 @@ class ExpenseReportController extends Controller
         $categoryId = $validated['category_id'] ?? null;
         $accountId = $validated['account_id'] ?? null;
 
-        $query = Transaction::with(['category', 'account'])
+        /*
+        |--------------------------------------------------------------------------
+        | 1. Transaksi pengeluaran biasa
+        |--------------------------------------------------------------------------
+        */
+
+        $expenseQuery = Transaction::with(['category', 'account'])
             ->where('user_id', auth()->id())
             ->where('type', 'expense')
             ->whereBetween('transaction_date', [$startDate, $endDate]);
 
         if ($categoryId) {
-            $query->where('category_id', $categoryId);
+            $expenseQuery->where('category_id', $categoryId);
         }
 
         if ($accountId) {
-            // Pastikan akun yang dipilih memang milik pengguna.
-            $query->whereHas('account', function ($accountQuery) use ($accountId) {
-                $accountQuery
+            $expenseQuery->whereHas('account', function ($query) use ($accountId) {
+                $query
                     ->where('id', $accountId)
                     ->where('user_id', auth()->id());
             });
         }
 
-        $allTransactions = (clone $query)
+        $expenses = $expenseQuery
             ->orderBy('transaction_date')
             ->orderBy('created_at')
             ->get();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 2. Biaya admin dari transaksi transfer
+        |--------------------------------------------------------------------------
+        | Biaya admin dihitung sebagai pengeluaran tersendiri.
+        | Nominal transfer utama tidak ikut dihitung.
+        */
+
+        $adminFees = collect();
+
+        // Biaya admin ditampilkan ketika filter kategori tidak dipilih.
+        if (!$categoryId) {
+            $transferQuery = Transaction::with([
+                'fromAccount',
+                'toAccount',
+            ])
+                ->where('user_id', auth()->id())
+                ->where('type', 'transfer')
+                ->where('admin_fee', '>', 0)
+                ->whereBetween('transaction_date', [$startDate, $endDate]);
+
+            if ($accountId) {
+                $transferQuery->whereHas('fromAccount', function ($query) use ($accountId) {
+                    $query
+                        ->where('id', $accountId)
+                        ->where('user_id', auth()->id());
+                });
+            }
+
+            $transfers = $transferQuery
+                ->orderBy('transaction_date')
+                ->orderBy('created_at')
+                ->get();
+
+            $adminFees = $transfers->map(function ($transfer) {
+                $feeTransaction = clone $transfer;
+
+                $fromAccountName = $transfer->fromAccount?->name ?? 'Akun';
+                $toAccountName = $transfer->toAccount?->name ?? 'Akun tujuan';
+
+                // Ubah nominal menjadi biaya admin, bukan nominal transfer.
+                $feeTransaction->setAttribute('amount', $transfer->admin_fee);
+
+                $feeTransaction->setAttribute(
+                    'description',
+                    "Biaya admin transfer ({$fromAccountName} ke {$toAccountName})"
+                );
+
+                $feeTransaction->setAttribute('type', 'expense');
+                $feeTransaction->setAttribute('is_admin_fee', true);
+
+                // Akun yang menanggung biaya admin adalah akun sumber.
+                $feeTransaction->setRelation(
+                    'account',
+                    $transfer->fromAccount
+                );
+
+                // Kategori khusus untuk tampilan laporan.
+                $feeTransaction->setRelation(
+                    'category',
+                    (object) [
+                        'name' => 'Biaya Admin Transfer',
+                    ]
+                );
+
+                return $feeTransaction;
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | 3. Gabungkan pengeluaran biasa dan biaya admin
+        |--------------------------------------------------------------------------
+        */
+
+        $allTransactions = $expenses
+            ->concat($adminFees)
+            ->sortBy(function ($transaction) {
+                return Carbon::parse($transaction->transaction_date)
+                    ->timestamp;
+            })
+            ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Ringkasan pengeluaran
+        |--------------------------------------------------------------------------
+        */
 
         $totalExpense = $allTransactions->sum('amount');
         $totalTransactions = $allTransactions->count();
@@ -66,9 +161,17 @@ class ExpenseReportController extends Controller
             ? $totalExpense / $totalTransactions
             : 0;
 
+        /*
+        |--------------------------------------------------------------------------
+        | 5. Pengeluaran berdasarkan kategori
+        |--------------------------------------------------------------------------
+        */
+
         $expenseByCategory = $allTransactions
             ->groupBy(function ($transaction) {
-                return $transaction->category_id ?? 'uncategorized';
+                return $transaction->is_admin_fee ?? false
+                    ? 'admin_fee'
+                    : ($transaction->category_id ?? 'uncategorized');
             })
             ->map(function ($items) {
                 return [
@@ -80,6 +183,12 @@ class ExpenseReportController extends Controller
             })
             ->sortByDesc('total')
             ->values();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 6. Data grafik berdasarkan tanggal
+        |--------------------------------------------------------------------------
+        */
 
         $expenseByDate = $allTransactions
             ->groupBy(function ($transaction) {
@@ -94,8 +203,6 @@ class ExpenseReportController extends Controller
         $chartLabels = [];
         $chartData = [];
 
-        // Grafik harian untuk periode sampai 62 hari.
-        // Periode lebih panjang diringkas per bulan agar grafik tetap ringan.
         $start = Carbon::parse($startDate);
         $end = Carbon::parse($endDate);
         $dayCount = $start->diffInDays($end) + 1;
@@ -147,27 +254,24 @@ class ExpenseReportController extends Controller
     {
         $report = $this->getReportData($request);
 
-        $transactions = Transaction::with(['category', 'account'])
-            ->where('user_id', auth()->id())
-            ->where('type', 'expense')
-            ->whereBetween('transaction_date', [
-                $report['startDate'],
-                $report['endDate'],
-            ])
-            ->when($report['categoryId'], function ($query, $categoryId) {
-                $query->where('category_id', $categoryId);
-            })
-            ->when($report['accountId'], function ($query, $accountId) {
-                $query->whereHas('account', function ($accountQuery) use ($accountId) {
-                    $accountQuery
-                        ->where('id', $accountId)
-                        ->where('user_id', auth()->id());
-                });
-            })
-            ->orderByDesc('transaction_date')
-            ->orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        // Pagination dari gabungan pengeluaran dan biaya admin.
+        $perPage = 10;
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        $currentItems = $report['allTransactions']
+            ->forPage($currentPage, $perPage)
+            ->values();
+
+        $transactions = new LengthAwarePaginator(
+            $currentItems,
+            $report['allTransactions']->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
 
         $categories = Category::orderBy('name')->get();
 
