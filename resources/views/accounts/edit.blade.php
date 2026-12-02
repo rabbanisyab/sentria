@@ -57,18 +57,18 @@
                             </label>
 
                             <div class="relative">
-                                <x-custom-select
+                                <select
                                     id="type"
                                     name="type"
-                                    :selected=old('type', $account->type)
-                                    placeholder="Pilih jenis akun"
-                                    :options="[
-                                        ['value' => 'bank', 'label' => 'Bank'],
-                                        ['value' => 'ewallet', 'label' => 'E-Wallet'],
-                                        ['value' => 'cash', 'label' => 'Cash'],
-                                        ['value' => 'electronic_card', 'label' => 'Electronic Card'],
-                                    ]"
-                                />
+                                    required
+                                    class="clay-input w-full rounded-xl px-4 py-3 text-sm text-[#26345C] focus:outline-none focus:ring-2 focus:ring-[#526FE5]/20"
+                                >
+                                    <option value="">Pilih jenis akun</option>
+                                    <option value="bank" @selected(old('type', $account->type) === 'bank')>Bank</option>
+                                    <option value="ewallet" @selected(old('type', $account->type) === 'ewallet')>E-Wallet</option>
+                                    <option value="cash" @selected(old('type', $account->type) === 'cash')>Cash</option>
+                                    <option value="electronic_card" @selected(old('type', $account->type) === 'electronic_card')>Electronic Card</option>
+                                </select>
 
                                 <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[#8791AD]">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
