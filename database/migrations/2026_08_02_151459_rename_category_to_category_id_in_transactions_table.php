@@ -8,15 +8,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('transactions', function (Blueprint $table) {
-            $table->renameColumn('category', 'category_id');
-        });
+        if (
+            Schema::hasColumn('transactions', 'category') &&
+            !Schema::hasColumn('transactions', 'category_id')
+        ) {
+            Schema::table('transactions', function (Blueprint $table) {
+                $table->renameColumn('category', 'category_id');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('transactions', function (Blueprint $table) {
-            $table->renameColumn('category_id', 'category');
-        });
+        if (
+            Schema::hasColumn('transactions', 'category_id') &&
+            !Schema::hasColumn('transactions', 'category')
+        ) {
+            Schema::table('transactions', function (Blueprint $table) {
+                $table->renameColumn('category_id', 'category');
+            });
+        }
     }
 };
